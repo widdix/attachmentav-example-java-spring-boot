@@ -11,45 +11,30 @@ AttachmentAV provides a REST API that scans files for malware and viruses in rea
 ## Architecture
 
 ```
-┌─────────────────┐
-│                 │
-│  Web Browser    │
-│  (Upload Form)  │
-│                 │
-└────────┬────────┘
-         │
-         │ HTTP POST (multipart/form-data)
-         │
-         ▼
-┌─────────────────────────────────────────┐
-│                                         │
-│     Spring Boot Application             │
-│                                         │
-│  ┌─────────────────────────────────┐   │
-│  │  FileUploadController           │   │
-│  │  - handleFileUpload()           │   │
-│  │  - handleMultipleFileUpload()   │   │
-│  └──────────────┬──────────────────┘   │
-│                 │                       │
-│                 ▼                       │
-│  ┌─────────────────────────────────┐   │
-│  │  AttachmentAVService            │   │
-│  │  - scanFile()                   │   │
-│  └──────────────┬──────────────────┘   │
-│                 │                       │
-└─────────────────┼───────────────────────┘
-                  │
-                  │ HTTPS POST
-                  │ /v1/scan/sync/binary
-                  │ (binary file content)
-                  │
-                  ▼
-         ┌────────────────────┐
-         │                    │
-         │  AttachmentAV API  │
-         │  (eu.developer)    │
-         │                    │
-         └────────────────────┘
+    ┌─────────────────────┐
+    │                     │
+    │    Web Browser      │
+    │                     │
+    └──────────┬──────────┘
+               │
+               │ HTTP POST
+               │
+               ▼
+    ┌─────────────────────┐
+    │                     │
+    │   Spring Boot       │
+    │   Application       │
+    │                     │
+    └──────────┬──────────┘
+               │
+               │ HTTPS POST
+               │
+               ▼
+    ┌─────────────────────┐
+    │                     │
+    │  AttachmentAV API   │
+    │                     │
+    └─────────────────────┘
 ```
 
 ## Solution
@@ -94,12 +79,6 @@ This application provides two file upload capabilities:
 
 ```bash
 export ATTACHMENTAV_API_KEY=your-api-key-here
-```
-
-Alternatively, you can set it in `src/main/resources/application.properties`:
-
-```properties
-attachmentav.api-key=your-api-key-here
 ```
 
 2. **Adjust file upload limits (optional):**
@@ -195,6 +174,8 @@ src/
 5. API returns scan result (clean, infected, or no)
 6. User sees result message
 
+![Showing an error message if a single file upload detects an infected file](./docs/single-file-upload.png)
+
 ### Multiple Files Flow
 
 1. User selects multiple files and clicks "Scan Files"
@@ -205,11 +186,14 @@ src/
 6. Results are collected and aggregated
 7. User sees summary with counts of clean/infected/failed files
 
+![Showing a success message if a multi file upload does not find any malware](./docs/multi-file-upload.png)
+
 ### Concurrent Scanning Implementation
 
 ```java
-// Fixed thread pool ensures max 3 concurrent API calls
-private final ExecutorService executorService = Executors.newFixedThreadPool(3);
+// Fixed thread pool ensures max 3 concurrent API calls -> can be adjusted depending on attachmentAV subscription
+private static final int MAX_CONCURRENT_REQUESTS = 3;
+private final ExecutorService executorService = Executors.newFixedThreadPool(MAX_CONCURRENT_REQUESTS);
 
 // Each file is scanned asynchronously
 CompletableFuture<FileResult> future = CompletableFuture.supplyAsync(() -> {

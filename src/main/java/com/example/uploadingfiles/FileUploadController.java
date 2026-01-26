@@ -23,13 +23,15 @@ import com.example.uploadingfiles.attachmentav.AttachmentAVService.ScanResult;
 @Controller
 public class FileUploadController {
 
+  private static final int MAX_CONCURRENT_REQUESTS = 3;
+
   private final AttachmentAVService attachmentAVService;
   private final ExecutorService executorService;
 
   @Autowired
   public FileUploadController(AttachmentAVService attachmentAVService) {
     this.attachmentAVService = attachmentAVService;
-    this.executorService = Executors.newFixedThreadPool(3);
+    this.executorService = Executors.newFixedThreadPool(MAX_CONCURRENT_REQUESTS);
   }
 
   @GetMapping("/")

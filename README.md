@@ -1,12 +1,12 @@
-# Spring Boot File Upload with AttachmentAV Malware Scanning
+# Spring Boot File Upload with attachmentAV Malware Scanning
 
-This example demonstrates how to integrate malware and virus scanning into a Spring Boot file upload application using the [AttachmentAV API](https://attachmentav.com).
+This example demonstrates how to integrate malware and virus scanning into a Spring Boot file upload application using the [attachmentAV API](https://attachmentav.com).
 
 ## Problem Context
 
 File uploads are a common vector for malware distribution. When users upload files to your application, you need to scan them for viruses and malware before processing or storing them. This prevents infected files from compromising your system or being distributed to other users.
 
-AttachmentAV provides a REST API that scans files for malware and viruses in real-time. This example shows how to integrate the AttachmentAV API into a Spring Boot application to scan uploaded files before accepting them.
+attachmentAV provides a REST API that scans files for malware and viruses in real-time. This example shows how to integrate the attachmentAV API into a Spring Boot application to scan uploaded files before accepting them.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ AttachmentAV provides a REST API that scans files for malware and viruses in rea
                ▼
     ┌─────────────────────┐
     │                     │
-    │  AttachmentAV API   │
+    │  attachmentAV API   │
     │                     │
     └─────────────────────┘
 ```
@@ -44,14 +44,14 @@ This application provides two file upload capabilities:
 ### 1. Single File Upload
 
 - Users upload one file at a time through a simple form
-- File is immediately sent to the AttachmentAV API for scanning
+- File is immediately sent to the attachmentAV API for scanning
 - Results (clean, infected, or failed) are displayed to the user
 - Infected files are rejected with the virus/malware name shown
 
 ### 2. Multiple Files Upload
 
 - Users can select and upload multiple files simultaneously
-- Files are scanned **concurrently with a maximum of 3 concurrent API calls** to the AttachmentAV API
+- Files are scanned **concurrently with a maximum of 3 concurrent API calls** to the attachmentAV API
 - This is achieved using a fixed thread pool (`ExecutorService` with 3 threads)
 - Results are aggregated and displayed showing counts of:
   - Clean files
@@ -71,11 +71,11 @@ This application provides two file upload capabilities:
 
 - Java 17 or later
 - Maven 3.6+
-- AttachmentAV API key (get one at [attachmentav.com](https://attachmentav.com))
+- attachmentAV API key (get one at [attachmentav.com](https://attachmentav.com/subscribe/api/))
 
 ### Configuration
 
-1. **Set your AttachmentAV API key as an environment variable:**
+1. **Set your attachmentAV API key as an environment variable:**
 
 ```bash
 export ATTACHMENTAV_API_KEY=your-api-key-here
@@ -98,7 +98,7 @@ spring.servlet.multipart.max-request-size=50MB
 1. **Clone the repository:**
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/widdix/attachmentav-example-java-spring-boot.git
 cd attachmentav-spring-boot-file-upload-example
 ```
 
@@ -155,7 +155,7 @@ src/
 │   │   ├── FileUploadController.java         # Main controller with upload endpoints
 │   │   ├── UploadingFilesApplication.java    # Spring Boot application entry point
 │   │   └── attachmentav/
-│   │       ├── AttachmentAVService.java      # Service for AttachmentAV API calls
+│   │       ├── AttachmentAVService.java      # Service for attachmentAV API calls
 │   │       └── AttachmentAVException.java    # Custom exception
 │   └── resources/
 │       ├── application.properties             # Configuration
@@ -170,7 +170,7 @@ src/
 1. User selects a file and clicks "Scan File"
 2. File is sent to `/` endpoint as multipart/form-data
 3. `FileUploadController.handleFileUpload()` receives the file
-4. `AttachmentAVService.scanFile()` sends the file to AttachmentAV API
+4. `AttachmentAVService.scanFile()` sends the file to attachmentAV API
 5. API returns scan result (clean, infected, or no)
 6. User sees result message
 
@@ -204,7 +204,7 @@ CompletableFuture<FileResult> future = CompletableFuture.supplyAsync(() -> {
 
 ## API Reference
 
-### AttachmentAV API Endpoint
+### attachmentAV API Endpoint
 
 - **URL**: `https://eu.developer.attachmentav.com/v1/scan/sync/binary`
 - **Method**: POST
@@ -237,6 +237,6 @@ This project is open source and available under the terms specified in the repos
 
 ## Resources
 
-- [AttachmentAV Documentation](https://attachmentav.com)
+- [attachmentAV Documentation](https://attachmentav.com/help/virus-malware-scan-api/)
 - [Spring Boot Documentation](https://spring.io/projects/spring-boot)
 - [EICAR Test File](https://www.eicar.org/download-anti-malware-testfile/) - Safe file to test antivirus detection
